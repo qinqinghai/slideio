@@ -7,6 +7,7 @@
 #include "slideio/core/imagedriver.hpp"
 #if defined(SLIDEIO_PROFILE_VSI)
 #include "slideio/drivers/vsi/vsiimagedriver.hpp"
+#include "slideio/drivers/incell/incellimagedriver.hpp"
 #include "slideio/drivers/ome-tiff/otimagedriver.hpp"
 #else
 #include "slideio/drivers/afi/afiimagedriver.hpp"
@@ -25,6 +26,7 @@
 #include "slideio/drivers/bif/bifimagedriver.hpp"
 #include "slideio/drivers/lif/lifimagedriver.hpp"
 #include "slideio/drivers/nd2/nd2imagedriver.hpp"
+#include "slideio/drivers/incell/incellimagedriver.hpp"
 #endif
 #include "slideio/core/log.hpp"
 #include "slideio/imagetools/tiffmessagehandler.hpp"
@@ -55,7 +57,7 @@ std::vector<std::string> ImageDriverManager::getDriverIDs()
 std::shared_ptr<slideio::ImageDriver> ImageDriverManager::findDriver(const std::string& filePath)
 {
     initialize();
-    std::string driverOrder[] = { "OMETIFF", "SVS", "CZI", "AFI", "SCN", "DCM", "ZVI", "NDPI", "VSI", "QPTIFF", "PHTIFF", "MRXS", "BIF", "LIF", "ND2", "GDAL" };
+    std::string driverOrder[] = { "OMETIFF", "SVS", "CZI", "AFI", "SCN", "DCM", "ZVI", "NDPI", "VSI", "INCELL", "QPTIFF", "PHTIFF", "MRXS", "BIF", "LIF", "ND2", "GDAL" };
     for (const auto& driverID : driverOrder) {
         auto itDriver = driverMap.find(driverID);
         if (itDriver != driverMap.end()) {
@@ -77,6 +79,10 @@ void ImageDriverManager::initialize()
 #if defined(SLIDEIO_PROFILE_VSI)
         {
             std::shared_ptr<ImageDriver> driver { std::make_shared<VSIImageDriver>() };
+            driverMap[driver->getID()] = driver;
+        }
+        {
+            std::shared_ptr<ImageDriver> driver { std::make_shared<incell::InCellImageDriver>() };
             driverMap[driver->getID()] = driver;
         }
         {
@@ -122,6 +128,10 @@ void ImageDriverManager::initialize()
         }
         {
             std::shared_ptr<ImageDriver> driver { std::make_shared<VSIImageDriver>() };
+            driverMap[driver->getID()] = driver;
+        }
+        {
+            std::shared_ptr<ImageDriver> driver { std::make_shared<incell::InCellImageDriver>() };
             driverMap[driver->getID()] = driver;
         }
         {
